@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PriceDiff Service</title>
+  <link rel="stylesheet" href="/static/styles.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div>
+      <h1>PriceDiff Service</h1>
+      <p class="muted">Сверка прайс-листов поставщиков (CSV) с историей в SQLite</p>
+    </div>
+    <a class="btn-link" href="/docs" target="_blank" rel="noopener">API /docs (Swagger)</a>
+  </header>
+
+  <main class="container">
+    <section class="card">
+      <h2>Новая сверка</h2>
+      <form id="upload-form" class="form-grid">
+        <label>
+          Поставщик
+          <input id="supplier-name" type="text" placeholder="Например, Деним Опт" required>
+        </label>
+        <label>
+          Порог алерта (+%)
+          <input id="alert-threshold" type="number" step="0.5" min="0" value="10">
+        </label>
+        <label>
+          Старый прайс (CSV)
+          <input id="old-file" type="file" accept=".csv,text/csv" required>
+        </label>
+        <label>
+          Новый прайс (CSV)
+          <input id="new-file" type="file" accept=".csv,text/csv" required>
+        </label>
+        <label class="span-2">
+          Заметка (необязательно)
+          <input id="summary-note" type="text" maxlength="300" placeholder="Например, декабрьское обновление">
+        </label>
+        <div class="form-actions span-2">
+          <button id="submit-btn" type="submit" class="btn-primary">Сравнить</button>
+          <span class="muted small">Колонки: sku/артикул, name/название, price/цена, stock/остаток</span>
+        </div>
+      </form>
+      <p id="form-error" class="msg error" hidden></p>
+      <p id="form-success" class="msg success" hidden></p>
+    </section>
+
+    <div class="layout">
+      <aside class="card history-card">
+        <h2>История сверок</h2>
+        <p id="history-empty" class="muted small" hidden>Пока нет ни одной сверки.</p>
+        <ul id="history-list" class="history-list"></ul>
+      </aside>
+
+      <section class="card detail-card">
+        <p id="detail-empty" class="muted">Загрузите два CSV-файла или выберите сверку слева.</p>
+        <div id="detail-section" hidden>
+          <div class="detail-header">
+            <div>
+              <h2 id="detail-title"></h2>
+              <p id="detail-meta" class="muted small"></p>
+              <p id="detail-note" class="small"></p>
+            </div>
+            <button id="export-btn" type="button" class="btn-secondary">Скачать CSV</button>
+          </div>
+
+          <div id="stats-grid" class="stats-grid"></div>
+
+          <div class="filters">
+            <input id="filter-search" type="search" placeholder="Поиск по артикулу или названию">
+            <select id="filter-status">
+              <option value="">Все статусы</option>
+              <option value="increased">Подорожал</option>
+              <option value="decreased">Подешевел</option>
+              <option value="added">Новый</option>
+              <option value="removed">Исчез</option>
+              <option value="stock_changed">Остаток</option>
+              <option value="unchanged">Без изменений</option>
+            </select>
+            <select id="filter-sort">
+              <option value="sku">Сорт: артикул</option>
+              <option value="delta_abs">Сорт: дельта ₽</option>
+              <option value="delta_pct">Сорт: дельта %</option>
+              <option value="new_price">Сорт: новая цена</option>
+              <option value="status">Сорт: статус</option>
+            </select>
+            <select id="filter-order">
+              <option value="asc">По возрастанию</option>
+              <option value="desc">По убыванию</option>
+            </select>
+            <label class="check"><input id="filter-changed" type="checkbox"> Только изменения</label>
+            <label class="check"><input id="filter-alerts" type="checkbox"> Только алерты</label>
+          </div>
+
+          <p id="detail-error" class="msg error" hidden></p>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Артикул</th>
+                  <th>Название</th>
+                  <th class="num">Было</th>
+                  <th class="num">Стало</th>
+                  <th class="num">Δ ₽</th>
+                  <th class="num">Δ %</th>
+                  <th class="num">Остаток</th>
+                  <th>Статус</th>
+                  <th>Ок</th>
+                  <th>Комментарий</th>
+                </tr>
+              </thead>
+              <tbody id="items-tbody"></tbody>
+            </table>
+          </div>
+          <p id="items-empty" class="muted small" hidden>По текущему фильтру позиций нет.</p>
+        </div>
+      </section>
+    </div>
+  </main>
+</body>
+</html>
